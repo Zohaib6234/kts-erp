@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String   @unique
+  password   String
+  role       String   @default("USER")
+  department String?
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  auditLogs AuditLog[]
+}
+
+model Bus {
+  id              Int      @id @default(autoincrement())
+  busNumber       String   @unique
+  registration    String   @unique
+  company         String
+  model           String
+  route           String
+  capacity        Int
+  manufactureYear Int
+  status          String   @default("ACTIVE")
+  createdAt       DateTime @default(now())
+
+  tickets         Ticket[]
+  cash            CashCollection[]
+  maintenance     Maintenance[]
+}
+
+
+model Procurement {
+  id            Int      @id @default(autoincrement())
+  itemName      String
+  category      String
+  quantity      Int
+  unit          String
+  supplier      String
+  estimatedCost Float
+  status        String   @default("PENDING")
+  createdBy     String
+  department    String
+  createdAt     DateTime @default(now())
+}
+
+model Ticket {
+  id     Int      @id @default(autoincrement())
+  busId  Int
+  amount Float
+  soldAt DateTime @default(now())
+
+  bus Bus @relation(fields: [busId], references: [id])
+}
+
+model CashCollection {
+  id          Int      @id @default(autoincrement())
+  busId       Int
+  amount      Float
+  collectedBy String
+  collectedAt DateTime @default(now())
+
+  bus Bus @relation(fields: [busId], references: [id])
+}
+
+model Item {
+  id        Int      @id @default(autoincrement())
+  name      String
+  quantity  Int
+  price     Float
+  threshold Int      @default(10)
+  createdAt DateTime @default(now())
+}
+
+model Maintenance {
+  id        Int      @id @default(autoincrement())
+  busId     Int
+  issue     String
+  cost      Float
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+
+  bus Bus @relation(fields: [busId], references: [id])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  module    String
+  userId    Int?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+}
+
+model Driver {
+  id            Int      @id @default(autoincrement())
+  name          String
+  fatherName    String
+  cnic          String   @unique
+  licenseNumber String   @unique
+  phone         String
+  address       String
+  joiningDate   DateTime
+  salary        Float
+  status        String   @default("ACTIVE")
+  createdAt     DateTime @default(now())
+}
